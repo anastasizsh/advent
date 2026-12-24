@@ -13,6 +13,7 @@
       --open: #f7f3e8;
       --gold: #c5a059;
       --gold-soft: rgba(197, 160, 89, 0.35);
+      --bulb-warm: #ffd57a;
       --text: #f7f3e8;
       --ink: #231f1c;
     }
@@ -45,11 +46,44 @@
       z-index: 1;
       width: min(640px, 100%);
       text-align: center;
-      background: rgba(14, 29, 23, 0.65);
+      background: rgba(14, 29, 23, 0.7);
       border: 1px solid var(--gold-soft);
       border-radius: 18px;
-      padding: 28px 22px 24px;
+      padding: 24px 22px 24px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .garland {
+      width: 100%;
+      height: 46px;
+      display: block;
+      margin: -4px 0 8px;
+      overflow: visible;
+    }
+
+    .bulb {
+      transition: fill 0.35s ease, filter 0.35s ease, opacity 0.35s ease;
+    }
+
+    .bulb.off {
+      fill: #35473e;
+      opacity: 0.75;
+    }
+
+    .bulb.today {
+      fill: var(--gold);
+      filter: drop-shadow(0 0 6px rgba(255, 213, 122, 0.75));
+      animation: pulseBulb 2s ease-in-out infinite;
+    }
+
+    .bulb.on {
+      fill: var(--bulb-warm);
+      filter: drop-shadow(0 0 8px rgba(255, 200, 95, 0.95));
+    }
+
+    @keyframes pulseBulb {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
     }
 
     h1 {
@@ -61,17 +95,26 @@
     }
 
     .sub {
-      margin: 8px 0 18px;
+      margin: 8px 0 6px;
       font-family: system-ui, -apple-system, sans-serif;
-      font-size: 14px;
+      font-size: 13.5px;
       opacity: 0.85;
+    }
+
+    .ny-timer {
+      margin: 0 0 16px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 12.5px;
+      letter-spacing: 0.03em;
+      color: var(--bulb-warm);
+      opacity: 0.9;
     }
 
     .meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
       font-family: system-ui, -apple-system, sans-serif;
       font-size: 13px;
@@ -82,21 +125,6 @@
       background: rgba(255, 255, 255, 0.03);
     }
 
-    .demo-btn {
-      background: transparent;
-      color: var(--gold);
-      border: 1px solid var(--gold);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .demo-btn.active {
-      background: var(--gold);
-      color: var(--bg-deep);
-      font-weight: 600;
-    }
-
     .grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -105,9 +133,15 @@
 
     @media (max-width: 520px) {
       .grid { grid-template-columns: repeat(2, 1fr); }
+      .meta { justify-content: center; }
+    }
+
+    .door-wrap {
+      perspective: 650px;
     }
 
     .door {
+      width: 100%;
       aspect-ratio: 1;
       border: 1px solid var(--gold-soft);
       border-radius: 12px;
@@ -120,12 +154,18 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
-      transition: transform 0.15s ease, border-color 0.15s ease;
+      transform-origin: left center;
+      transition: transform 0.36s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.36s ease, border-color 0.15s ease;
     }
 
-    .door:hover:not(.locked) {
+    .door:hover:not(.locked):not(.opening) {
       transform: translateY(-2px);
       border-color: var(--gold);
+    }
+
+    .door.opening {
+      transform: rotateY(-80deg);
+      opacity: 0.2;
     }
 
     .door .num {
@@ -159,6 +199,61 @@
       border-color: var(--gold);
     }
 
+    .door.shake {
+      animation: shake 0.34s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(3px); }
+    }
+
+    .toast {
+      margin-top: 14px;
+      min-height: 20px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      color: var(--bulb-warm);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .finale-wrap {
+      display: none;
+      margin-top: 12px;
+    }
+
+    .finale-wrap.show {
+      display: block;
+    }
+
+    .finale-btn {
+      background: linear-gradient(135deg, #c5a059, #e1c07d);
+      color: var(--bg-deep);
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(197, 160, 89, 0.25);
+      transition: transform 0.15s ease;
+    }
+
+    .finale-btn:hover {
+      transform: translateY(-1px);
+    }
+
     .modal {
       position: fixed;
       inset: 0;
@@ -168,10 +263,19 @@
       place-items: center;
       padding: 16px;
     }
-    .modal.open { display: grid; }
+
+    .modal.open {
+      display: grid;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
 
     .box {
-      width: min(380px, 100%);
+      width: min(400px, 100%);
       background: var(--open);
       color: var(--ink);
       border: 2px solid var(--gold);
@@ -189,20 +293,79 @@
     }
 
     .box p {
-      margin: 0 0 18px;
+      margin: 0 0 14px;
       font-family: system-ui, -apple-system, sans-serif;
       font-size: 15px;
       line-height: 1.5;
     }
 
-    .close {
+    .code-wrap {
+      background: rgba(143, 36, 41, 0.08);
+      border: 1px dashed rgba(143, 36, 41, 0.4);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 0 0 16px;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .code-label {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.7;
+      margin-bottom: 4px;
+    }
+
+    .code-word {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--door);
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn:hover { opacity: 0.92; }
+    .btn:active { transform: scale(0.99); }
+
+    .btn-primary {
       background: var(--door);
       color: #fff;
       border: 0;
-      border-radius: 8px;
-      padding: 9px 20px;
-      font-size: 14px;
-      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--door);
+      border: 1px solid var(--door);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: rgba(35, 31, 28, 0.7);
+      border: 0;
+      padding: 6px 10px;
+      font-size: 13px;
     }
   </style>
 </head>
@@ -210,60 +373,221 @@
   <canvas id="snow"></canvas>
 
   <main class="wrap">
+    <svg class="garland" id="garland" viewBox="0 0 560 50" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <path d="M 10 10 Q 280 40 550 10" fill="none" stroke="#c5a059" stroke-opacity="0.55" stroke-width="1.6" />
+    </svg>
+
     <h1>Новогодний адвент</h1>
     <p class="sub">25 декабря 2026 — 1 января 2027 • новое окошко в 00:00 по Киеву</p>
+    <p class="ny-timer" id="nyCountdown">До Нового года: …</p>
 
     <div class="meta">
       <span id="progress">Открыто: 0 из 8</span>
       <span id="countdown">Считаю время…</span>
-      <button type="button" class="demo-btn" id="demoToggle">Демо-режим: выкл</button>
     </div>
 
     <div class="grid" id="grid"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <div class="finale-wrap" id="finaleWrap">
+      <button type="button" class="finale-btn" id="finaleBtn">Открыть финальную открытку ✨</button>
+    </div>
   </main>
 
   <div class="modal" id="modal">
     <div class="box">
       <h2 id="mTitle"></h2>
       <p id="mText"></p>
-      <button type="button" class="close" id="closeBtn">Закрыть</button>
+
+      <div class="code-wrap" id="mCodeWrap">
+        <span class="code-label">Кодовое слово дня</span>
+        <span class="code-word" id="mCode"></span>
+      </div>
+
+      <div class="actions">
+        <a class="btn btn-primary" id="tgBtn" target="_blank" rel="noopener">Написать в Telegram</a>
+        <button type="button" class="btn btn-secondary" id="copyBtn">Скопировать фразу</button>
+        <button type="button" class="btn btn-ghost" id="closeBtn">Закрыть</button>
+      </div>
     </div>
   </div>
 
   <script>
     const days = [
-      { d: 25, label: "дек", iso: "2026-12-25T00:00:00+02:00", txt: "Окошко 25 декабря открыто. За подарком — пиши мне в личку в Telegram." },
-      { d: 26, label: "дек", iso: "2026-12-26T00:00:00+02:00", txt: "26 декабря готово. Маякуй — отправлю в секретный чат." },
-      { d: 27, label: "дек", iso: "2026-12-27T00:00:00+02:00", txt: "Окошко 27 декабря. Жду сообщение с телефона." },
-      { d: 28, label: "дек", iso: "2026-12-28T00:00:00+02:00", txt: "28 декабря открыто. Подарок дня выдаётся по запросу." },
-      { d: 29, label: "дек", iso: "2026-12-29T00:00:00+02:00", txt: "Окошко 29 декабря. Почти финишная прямая — пиши в личку." },
-      { d: 30, label: "дек", iso: "2026-12-30T00:00:00+02:00", txt: "30 декабря. Напоминаю: открывать только с телефона." },
-      { d: 31, label: "дек", iso: "2026-12-31T00:00:00+02:00", txt: "С наступающим Новым годом! За подарком — в секретный чат." },
-      { d: 1,  label: "янв", iso: "2027-01-01T00:00:00+02:00", txt: "С Новым годом! Финальное окошко — пиши, заберёшь бонус." }
+      { d: 25, label: "дек", full: "25 декабря", iso: "2026-12-25T00:00:00+02:00", word: "МАНДАРИН", txt: "Первое окошко открыто. Кидай кодовое слово в личку — отправлю сегодняшний подарок." },
+      { d: 26, label: "дек", full: "26 декабря", iso: "2026-12-26T00:00:00+02:00", word: "ИСКРА",    txt: "26 декабря готово. Присылай слово в секретный чат с телефона." },
+      { d: 27, label: "дек", full: "27 декабря", iso: "2026-12-27T00:00:00+02:00", word: "КОРИЦА",   txt: "Окошко 27 декабря открыто. За сегодняшним — пиши слово мне." },
+      { d: 28, label: "дек", full: "28 декабря", iso: "2026-12-28T00:00:00+02:00", word: "СНЕЖОК",   txt: "Середина пути. Кодовое слово ждёт тебя — маякуй." },
+      { d: 29, label: "дек", full: "29 декабря", iso: "2026-12-29T00:00:00+02:00", word: "ОГОНЁК",   txt: "29 декабря. Осталось совсем чуть-чуть до финала — пиши слово." },
+      { d: 30, label: "дек", full: "30 декабря", iso: "2026-12-30T00:00:00+02:00", word: "ХЛОПУШКА", txt: "Предпраздничное окошко готово. Напоминаю: открывать только с телефона." },
+      { d: 31, label: "дек", full: "31 декабря", iso: "2026-12-31T00:00:00+02:00", word: "КУРАНТЫ",  txt: "С наступающим Новым годом! Кидай слово — забирай сегодняшний подарок." },
+      { d: 1,  label: "янв", full: "1 января",   iso: "2027-01-01T00:00:00+02:00", word: "ПОЛНОЧЬ",  txt: "С Новым 2027 годом! Финальное окошко — пиши слово за главным бонусом." }
     ];
 
-    let demoMode = false;
+    const NY_ISO = new Date("2027-01-01T00:00:00+02:00").getTime();
     const STORAGE_KEY = "advent_2026_25dec_opened";
-    const opened = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+
+    function loadOpened() {
+      try {
+        return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+      } catch {
+        return new Set();
+      }
+    }
+
+    function saveOpened(set) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...set]));
+      } catch {}
+    }
+
+    const opened = loadOpened();
+    let timeOffset = 0; // Поправка по серверному заголовку Date
+    let lastUnlockedCount = -1;
+    let isAnimating = false;
+    let currentCopyText = "";
+    let toastTimer = null;
+    let copyResetTimer = null;
 
     const grid = document.getElementById("grid");
+    const garland = document.getElementById("garland");
     const progressEl = document.getElementById("progress");
     const countdownEl = document.getElementById("countdown");
-    const demoToggle = document.getElementById("demoToggle");
+    const nyCountdownEl = document.getElementById("nyCountdown");
+    const toastEl = document.getElementById("toast");
+    const finaleWrap = document.getElementById("finaleWrap");
     const modal = document.getElementById("modal");
+    const mTitle = document.getElementById("mTitle");
+    const mText = document.getElementById("mText");
+    const mCodeWrap = document.getElementById("mCodeWrap");
+    const mCode = document.getElementById("mCode");
+    const tgBtn = document.getElementById("tgBtn");
+    const copyBtn = document.getElementById("copyBtn");
+
+    function getNow() {
+      return Date.now() + timeOffset;
+    }
+
+    function getUnlockedCount(now) {
+      return days.filter(item => now >= new Date(item.iso).getTime()).length;
+    }
+
+    function buildGarland() {
+      const svgNS = "http://www.w3.org/2000/svg";
+      const xs = [60, 122, 185, 248, 312, 375, 438, 500];
+      xs.forEach((x, idx) => {
+        const t = (x - 10) / 540;
+        const wireY = (1 - t) * (1 - t) * 10 + 2 * (1 - t) * t * 40 + t * t * 10;
+
+        const cap = document.createElementNS(svgNS, "rect");
+        cap.setAttribute("x", x - 3);
+        cap.setAttribute("y", wireY - 1);
+        cap.setAttribute("width", 6);
+        cap.setAttribute("height", 5);
+        cap.setAttribute("rx", 1);
+        cap.setAttribute("fill", "#8c723e");
+        garland.appendChild(cap);
+
+        const bulb = document.createElementNS(svgNS, "circle");
+        bulb.setAttribute("cx", x);
+        bulb.setAttribute("cy", wireY + 9);
+        bulb.setAttribute("r", 6.2);
+        bulb.setAttribute("class", "bulb off");
+        bulb.dataset.idx = idx;
+        garland.appendChild(bulb);
+      });
+    }
+
+    function updateGarland(now) {
+      const bulbs = garland.querySelectorAll(".bulb");
+      bulbs.forEach((bulb, idx) => {
+        const unlockMs = new Date(days[idx].iso).getTime();
+        const isUnlocked = now >= unlockMs;
+        const isToday = now >= unlockMs && now < unlockMs + 86400000;
+        bulb.classList.remove("off", "today", "on");
+        if (opened.has(idx)) {
+          bulb.classList.add("on");
+        } else if (isToday && isUnlocked) {
+          bulb.classList.add("today");
+        } else {
+          bulb.classList.add("off");
+        }
+      });
+    }
+
+    function formatShortWait(diff) {
+      const totalSec = Math.max(1, Math.floor(diff / 1000));
+      const d = Math.floor(totalSec / 86400);
+      const h = Math.floor((totalSec % 86400) / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      if (d > 0) return `${d} дн ${h} ч ${m} мин`;
+      if (h > 0) return `${h} ч ${m} мин`;
+      if (m > 0) return `${m} мин ${s} сек`;
+      return `${s} сек`;
+    }
+
+    function formatClock(diff) {
+      const totalSec = Math.max(0, Math.floor(diff / 1000));
+      const d = Math.floor(totalSec / 86400);
+      const h = Math.floor((totalSec % 86400) / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      const clock = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      return d > 0 ? `${d} д ${clock}` : clock;
+    }
+
+    function showToast(text) {
+      toastEl.textContent = text;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove("show");
+      }, 2800);
+    }
+
+    function openDayModal(item) {
+      currentCopyText = `Открыл окошко ${item.full}! Кодовое слово: ${item.word}`;
+      mTitle.textContent = item.full;
+      mText.textContent = item.txt;
+      mCode.textContent = item.word;
+      mCodeWrap.style.display = "block";
+      tgBtn.style.display = "inline-flex";
+      tgBtn.href = `https://t.me/share/url?url=%20&text=${encodeURIComponent(currentCopyText)}`;
+      copyBtn.style.display = "inline-flex";
+      copyBtn.textContent = "Скопировать фразу";
+      modal.classList.add("open");
+    }
+
+    function openFinaleModal() {
+      mTitle.textContent = "С Новым 2027 годом!";
+      mText.textContent = "Все 8 окошек открыты. Спасибо, что дошёл до конца — пусть этот год будет тёплым, спокойным и удачным.";
+      mCodeWrap.style.display = "none";
+      tgBtn.style.display = "none";
+      copyBtn.style.display = "none";
+      modal.classList.add("open");
+      launchSparks();
+    }
+
+    function closeModal() {
+      modal.classList.remove("open");
+      clearTimeout(copyResetTimer);
+      copyBtn.textContent = "Скопировать фразу";
+    }
 
     function render() {
-      const now = Date.now();
+      const now = getNow();
+      lastUnlockedCount = getUnlockedCount(now);
       grid.innerHTML = "";
-
-      const todayStart = new Date(now);
-      todayStart.setHours(0, 0, 0, 0);
 
       days.forEach((item, idx) => {
         const unlockMs = new Date(item.iso).getTime();
-        const isUnlocked = demoMode || now >= unlockMs;
+        const isUnlocked = now >= unlockMs;
         const isOpened = opened.has(idx);
         const isToday = now >= unlockMs && now < unlockMs + 86400000;
+
+        const wrap = document.createElement("div");
+        wrap.className = "door-wrap";
 
         const btn = document.createElement("button");
         btn.type = "button";
@@ -275,57 +599,128 @@
         btn.innerHTML = `<span class="num">${item.d}</span><span class="lbl">${isUnlocked ? (isOpened ? "открыто" : item.label) : "закрыто"}</span>`;
 
         btn.onclick = () => {
-          if (!isUnlocked) return;
-          if (!demoMode) {
-            opened.add(idx);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify([...opened]));
+          if (isAnimating) return;
+
+          if (!isUnlocked) {
+            btn.classList.remove("shake");
+            void btn.offsetWidth;
+            btn.classList.add("shake");
+            showToast(`Рано — ${item.full} откроется через ${formatShortWait(unlockMs - getNow())}`);
+            return;
           }
-          document.getElementById("mTitle").textContent = `${item.d} ${item.label === "дек" ? "декабря" : "января"}`;
-          document.getElementById("mText").textContent = item.txt;
-          modal.classList.add("open");
-          render();
+
+          if (!isOpened) {
+            isAnimating = true;
+            btn.classList.add("opening");
+            setTimeout(() => {
+              opened.add(idx);
+              saveOpened(opened);
+              openDayModal(item);
+              isAnimating = false;
+              render();
+            }, 340);
+          } else {
+            openDayModal(item);
+          }
         };
 
-        grid.appendChild(btn);
+        wrap.appendChild(btn);
+        grid.appendChild(wrap);
       });
 
       progressEl.textContent = `Открыто: ${opened.size} из ${days.length}`;
+      finaleWrap.classList.toggle("show", opened.size === days.length);
+      updateGarland(now);
     }
 
-    function updateCountdown() {
-      const now = Date.now();
+    function updateCountdowns() {
+      const now = getNow();
+      if (getUnlockedCount(now) !== lastUnlockedCount) {
+        render();
+      }
+
       const next = days.find(item => new Date(item.iso).getTime() > now);
       if (!next) {
         countdownEl.textContent = "Все окошки доступны";
-        return;
+      } else {
+        countdownEl.textContent = `До ${next.d} ${next.label}: ${formatClock(new Date(next.iso).getTime() - now)}`;
       }
-      const diff = new Date(next.iso).getTime() - now;
-      const h = Math.floor(diff / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
-      countdownEl.textContent = `До ${next.d} ${next.label}: ${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+
+      const nyDiff = NY_ISO - now;
+      nyCountdownEl.textContent = nyDiff > 0
+        ? `До Нового года: ${formatClock(nyDiff)}`
+        : "С Новым 2027 годом! ✨";
     }
 
-    demoToggle.onclick = () => {
-      demoMode = !demoMode;
-      demoToggle.textContent = `Демо-режим: ${demoMode ? "вкл" : "выкл"}`;
-      demoToggle.classList.toggle("active", demoMode);
-      render();
+    async function syncServerTime() {
+      if (!location.protocol.startsWith("http")) return;
+      try {
+        const res = await fetch(`${location.pathname}?t=${Date.now()}`, {
+          method: "HEAD",
+          cache: "no-store"
+        });
+        const dateHeader = res.headers.get("Date");
+        if (dateHeader) {
+          const ageSec = Number(res.headers.get("Age")) || 0;
+          const serverMs = Date.parse(dateHeader) + ageSec * 1000;
+          if (!Number.isNaN(serverMs)) {
+            timeOffset = serverMs - Date.now();
+            render();
+            updateCountdowns();
+          }
+        }
+      } catch {
+        // При отсутствии ответа остаётся локальное время устройства
+      }
+    }
+
+    copyBtn.onclick = async () => {
+      if (!currentCopyText) return;
+      let ok = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(currentCopyText);
+          ok = true;
+        }
+      } catch {}
+
+      if (!ok) {
+        const ta = document.createElement("textarea");
+        ta.value = currentCopyText;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { ok = document.execCommand("copy"); } catch {}
+        ta.remove();
+      }
+
+      copyBtn.textContent = ok ? "Скопировано ✓" : "Выдели текст выше";
+      clearTimeout(copyResetTimer);
+      copyResetTimer = setTimeout(() => {
+        copyBtn.textContent = "Скопировать фразу";
+      }, 2000);
     };
 
-    document.getElementById("closeBtn").onclick = () => modal.classList.remove("open");
-    modal.onclick = (e) => { if (e.target === modal) modal.classList.remove("open"); };
+    document.getElementById("finaleBtn").onclick = openFinaleModal;
+    document.getElementById("closeBtn").onclick = closeModal;
+    modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("open")) closeModal();
+    });
 
+    buildGarland();
     render();
-    updateCountdown();
-    setInterval(() => {
-      updateCountdown();
-    }, 1000);
+    updateCountdowns();
+    setInterval(updateCountdowns, 1000);
+    syncServerTime();
 
-    // Лёгкий снег
+    // Снег + искры для финальной открытки
     const canvas = document.getElementById("snow");
     const ctx = canvas.getContext("2d");
     let w, h, flakes;
+    const sparks = [];
+
     function initSnow() {
       w = canvas.width = window.innerWidth;
       h = canvas.height = window.innerHeight;
@@ -336,8 +731,27 @@
         v: Math.random() * 0.6 + 0.25
       }));
     }
-    function drawSnow() {
+
+    function launchSparks() {
+      const colors = ["#ffd57a", "#c5a059", "#f7f3e8", "#c8464d"];
+      for (let i = 0; i < 65; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2 + Math.random() * 4.5;
+        sparks.push({
+          x: w / 2,
+          y: h * 0.42,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2.2,
+          r: 2 + Math.random() * 2.5,
+          life: 1,
+          color: colors[i % colors.length]
+        });
+      }
+    }
+
+    function drawFrame() {
       ctx.clearRect(0, 0, w, h);
+
       ctx.fillStyle = "rgba(247, 243, 232, 0.55)";
       for (const f of flakes) {
         ctx.beginPath();
@@ -346,11 +760,31 @@
         f.y += f.v;
         if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
       }
-      requestAnimationFrame(drawSnow);
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vy += 0.09;
+        s.life -= 0.014;
+        if (s.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = s.life;
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      requestAnimationFrame(drawFrame);
     }
+
     window.addEventListener("resize", initSnow);
     initSnow();
-    drawSnow();
+    drawFrame();
   </script>
 </body>
 </html>
