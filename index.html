@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Новогодний адвент • 25 декабря — 1 января</title>
+  <style>
+    :root {
+      --bg: #142820;
+      --bg-deep: #0e1d17;
+      --door: #8f2429;
+      --door-dark: #6f1a1e;
+      --open: #f7f3e8;
+      --gold: #c5a059;
+      --gold-soft: rgba(197, 160, 89, 0.35);
+      --text: #f7f3e8;
+      --ink: #231f1c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Georgia, "Times New Roman", serif;
+      background: radial-gradient(circle at top, #1d3a2f 0%, var(--bg) 55%, var(--bg-deep) 100%);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+      overflow-x: hidden;
+    }
+
+    canvas#snow {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      width: min(640px, 100%);
+      text-align: center;
+      background: rgba(14, 29, 23, 0.65);
+      border: 1px solid var(--gold-soft);
+      border-radius: 18px;
+      padding: 28px 22px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 32px);
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      color: var(--gold);
+    }
+
+    .sub {
+      margin: 8px 0 18px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      opacity: 0.85;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      padding: 10px 14px;
+      border: 1px solid var(--gold-soft);
+      border-radius: 10px;
+      margin-bottom: 18px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .demo-btn {
+      background: transparent;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .demo-btn.active {
+      background: var(--gold);
+      color: var(--bg-deep);
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .door {
+      aspect-ratio: 1;
+      border: 1px solid var(--gold-soft);
+      border-radius: 12px;
+      background: linear-gradient(145deg, var(--door), var(--door-dark));
+      color: var(--text);
+      font-family: Georgia, serif;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .door:hover:not(.locked) {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+    }
+
+    .door .num {
+      font-size: 30px;
+      line-height: 1;
+    }
+
+    .door .lbl {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+
+    .door.locked {
+      background: rgba(255, 255, 255, 0.05);
+      color: rgba(247, 243, 232, 0.45);
+      border-style: dashed;
+      cursor: not-allowed;
+    }
+
+    .door.today:not(.opened) {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(197, 160, 89, 0.35);
+    }
+
+    .door.opened {
+      background: var(--open);
+      color: var(--ink);
+      border-color: var(--gold);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      place-items: center;
+      padding: 16px;
+    }
+    .modal.open { display: grid; }
+
+    .box {
+      width: min(380px, 100%);
+      background: var(--open);
+      color: var(--ink);
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .box h2 {
+      margin: 0 0 10px;
+      font-size: 24px;
+      color: var(--door);
+      font-weight: 400;
+    }
+
+    .box p {
+      margin: 0 0 18px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .close {
+      background: var(--door);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 9px 20px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow"></canvas>
+
+  <main class="wrap">
+    <h1>Новогодний адвент</h1>
+    <p class="sub">25 декабря 2026 — 1 января 2027 • новое окошко в 00:00 по Киеву</p>
+
+    <div class="meta">
+      <span id="progress">Открыто: 0 из 8</span>
+      <span id="countdown">Считаю время…</span>
+      <button type="button" class="demo-btn" id="demoToggle">Демо-режим: выкл</button>
+    </div>
+
+    <div class="grid" id="grid"></div>
+  </main>
+
+  <div class="modal" id="modal">
+    <div class="box">
+      <h2 id="mTitle"></h2>
+      <p id="mText"></p>
+      <button type="button" class="close" id="closeBtn">Закрыть</button>
+    </div>
+  </div>
+
+  <script>
+    const days = [
+      { d: 25, label: "дек", iso: "2026-12-25T00:00:00+02:00", txt: "Окошко 25 декабря открыто. За подарком — пиши мне в личку в Telegram." },
+      { d: 26, label: "дек", iso: "2026-12-26T00:00:00+02:00", txt: "26 декабря готово. Маякуй — отправлю в секретный чат." },
+      { d: 27, label: "дек", iso: "2026-12-27T00:00:00+02:00", txt: "Окошко 27 декабря. Жду сообщение с телефона." },
+      { d: 28, label: "дек", iso: "2026-12-28T00:00:00+02:00", txt: "28 декабря открыто. Подарок дня выдаётся по запросу." },
+      { d: 29, label: "дек", iso: "2026-12-29T00:00:00+02:00", txt: "Окошко 29 декабря. Почти финишная прямая — пиши в личку." },
+      { d: 30, label: "дек", iso: "2026-12-30T00:00:00+02:00", txt: "30 декабря. Напоминаю: открывать только с телефона." },
+      { d: 31, label: "дек", iso: "2026-12-31T00:00:00+02:00", txt: "С наступающим Новым годом! За подарком — в секретный чат." },
+      { d: 1,  label: "янв", iso: "2027-01-01T00:00:00+02:00", txt: "С Новым годом! Финальное окошко — пиши, заберёшь бонус." }
+    ];
+
+    let demoMode = false;
+    const STORAGE_KEY = "advent_2026_25dec_opened";
+    const opened = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+
+    const grid = document.getElementById("grid");
+    const progressEl = document.getElementById("progress");
+    const countdownEl = document.getElementById("countdown");
+    const demoToggle = document.getElementById("demoToggle");
+    const modal = document.getElementById("modal");
+
+    function render() {
+      const now = Date.now();
+      grid.innerHTML = "";
+
+      const todayStart = new Date(now);
+      todayStart.setHours(0, 0, 0, 0);
+
+      days.forEach((item, idx) => {
+        const unlockMs = new Date(item.iso).getTime();
+        const isUnlocked = demoMode || now >= unlockMs;
+        const isOpened = opened.has(idx);
+        const isToday = now >= unlockMs && now < unlockMs + 86400000;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "door"
+          + (!isUnlocked ? " locked" : "")
+          + (isOpened ? " opened" : "")
+          + (isToday ? " today" : "");
+
+        btn.innerHTML = `<span class="num">${item.d}</span><span class="lbl">${isUnlocked ? (isOpened ? "открыто" : item.label) : "закрыто"}</span>`;
+
+        btn.onclick = () => {
+          if (!isUnlocked) return;
+          if (!demoMode) {
+            opened.add(idx);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify([...opened]));
+          }
+          document.getElementById("mTitle").textContent = `${item.d} ${item.label === "дек" ? "декабря" : "января"}`;
+          document.getElementById("mText").textContent = item.txt;
+          modal.classList.add("open");
+          render();
+        };
+
+        grid.appendChild(btn);
+      });
+
+      progressEl.textContent = `Открыто: ${opened.size} из ${days.length}`;
+    }
+
+    function updateCountdown() {
+      const now = Date.now();
+      const next = days.find(item => new Date(item.iso).getTime() > now);
+      if (!next) {
+        countdownEl.textContent = "Все окошки доступны";
+        return;
+      }
+      const diff = new Date(next.iso).getTime() - now;
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      countdownEl.textContent = `До ${next.d} ${next.label}: ${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    demoToggle.onclick = () => {
+      demoMode = !demoMode;
+      demoToggle.textContent = `Демо-режим: ${demoMode ? "вкл" : "выкл"}`;
+      demoToggle.classList.toggle("active", demoMode);
+      render();
+    };
+
+    document.getElementById("closeBtn").onclick = () => modal.classList.remove("open");
+    modal.onclick = (e) => { if (e.target === modal) modal.classList.remove("open"); };
+
+    render();
+    updateCountdown();
+    setInterval(() => {
+      updateCountdown();
+    }, 1000);
+
+    // Лёгкий снег
+    const canvas = document.getElementById("snow");
+    const ctx = canvas.getContext("2d");
+    let w, h, flakes;
+    function initSnow() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      flakes = Array.from({ length: 45 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 2 + 0.8,
+        v: Math.random() * 0.6 + 0.25
+      }));
+    }
+    function drawSnow() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(247, 243, 232, 0.55)";
+      for (const f of flakes) {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+        f.y += f.v;
+        if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
+      }
+      requestAnimationFrame(drawSnow);
+    }
+    window.addEventListener("resize", initSnow);
+    initSnow();
+    drawSnow();
+  </script>
+</body>
+</html>
